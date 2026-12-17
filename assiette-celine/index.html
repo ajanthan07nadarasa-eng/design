@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>L'assiette de Céline, 51 ans · Camembert</title>
+<style>
+  :root{
+    --bg:#EDE3DB; --card:#F7EEEA; --ink:#4A1420; --ink2:#6B4A4F; --muted:#8C7476;
+    --c-pd:#D79A62; --c-dej:#A9563B; --c-diner:#6E1F30; --c-cookie:#D45A7A;
+    --bar-base:#8E5A4C; --bar-add:#D0657F; --track:#E9DCDA;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#d9d0c8}
+  body{font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+  .slide{width:1920px;height:1080px;background:var(--bg);position:relative;overflow:hidden;margin:0 auto}
+  header{position:absolute;left:80px;top:46px;right:80px;display:flex;justify-content:space-between;align-items:flex-end}
+  h1{font-size:58px;font-weight:700;letter-spacing:-.8px;line-height:1.1}
+  .sub{font-size:25px;color:var(--ink2);margin-top:10px}
+  .tag{font-size:17px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:var(--c-cookie);
+       border:2px solid rgba(212,90,122,.35);background:rgba(255,255,255,.55);padding:12px 22px;border-radius:999px;white-space:nowrap}
+
+  .chart{position:absolute;left:80px;top:196px;width:1080px;height:790px;background:var(--card);border-radius:28px;
+         box-shadow:0 1px 0 rgba(74,20,32,.04),0 18px 40px -24px rgba(74,20,32,.25)}
+  .chart-title{position:absolute;left:44px;top:34px;font-size:30px;font-weight:700}
+  .chart-sub{position:absolute;left:44px;top:76px;font-size:20px;color:var(--ink2)}
+  .kcal{position:absolute;right:44px;top:34px;text-align:right}
+  .kcal b{display:block;font-size:40px;font-weight:800;letter-spacing:-.5px}
+  .kcal span{font-size:17px;color:var(--ink2)}
+  svg#pie{position:absolute;left:0;top:0}
+  .lbl{position:absolute;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+  .lbl.r{align-items:flex-start}
+  .lbl.l{align-items:flex-end}
+  .pill{display:inline-flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:11px 22px;
+        font-size:20px;font-weight:700;box-shadow:0 6px 18px -10px rgba(74,20,32,.35);white-space:nowrap}
+  .pill i{width:14px;height:14px;border-radius:50%;display:inline-block}
+  .pill.dark{background:var(--ink);color:#fff}
+  .lbl small{font-size:18px;color:var(--ink2);font-weight:500;padding:0 6px}
+
+  .panel{position:absolute;left:1196px;top:196px;width:644px;height:790px;background:#F7E9E7;border-radius:28px;padding:44px 48px}
+  .panel h2{font-size:34px;font-weight:700}
+  .panel .p-sub{font-size:19px;color:var(--ink2);margin-top:8px}
+  .row{margin-top:40px}
+  .row-h{display:flex;justify-content:space-between;font-size:25px;font-weight:700}
+  .row-h .gain{font-weight:700}
+  .bar{position:relative;height:18px;border-radius:9px;background:var(--track);margin-top:14px;overflow:hidden}
+  .bar .add{position:absolute;left:0;top:0;bottom:0;background:var(--bar-add);border-radius:9px}
+  .bar .base{position:absolute;left:0;top:0;bottom:0;background:var(--bar-base);border-radius:9px 0 0 9px}
+  .row-f{font-size:15px;color:var(--ink2);margin-top:9px;letter-spacing:.3px}
+  .panel hr{border:0;border-top:2px solid #E4D3D0;margin:44px 0 22px}
+  .panel .foot{font-size:20px;font-weight:700}
+  .note{position:absolute;left:80px;bottom:38px;font-size:16px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="slide">
+  <header>
+    <div>
+      <h1>L'assiette de Céline, 51 ans</h1>
+      <div class="sub">Une journée complète, et à 16 h, un cookie Méli qui complète ses apports.</div>
+    </div>
+    <div class="tag">Répartition de l'énergie · 1 journée</div>
+  </header>
+
+  <section class="chart" id="chart">
+    <div class="chart-title">Sa journée, part par part</div>
+    <div class="chart-sub">% de l'énergie quotidienne, repère au quart (25 %)</div>
+    <div class="kcal"><b>≈ 1 515 kcal</b><span>par jour</span></div>
+    <svg id="pie" width="1080" height="790" viewBox="0 0 1080 790"></svg>
+  </section>
+
+  <aside class="panel">
+    <h2>Ce que le cookie ajoute</h2>
+    <div class="p-sub">% des besoins du jour couverts</div>
+    <div id="rows"></div>
+    <hr>
+    <div class="foot">Environ 125 kcal · 1 par jour, 2 maximum</div>
+  </aside>
+
+  <div class="note">Part de l'énergie d'une journée d'environ 1 515 kcal (illustrative). Formulation V3 Méli, valeurs calculées avant analyse.</div>
+</div>
+
+<script>
+// ---- Données (ordre chronologique, sens horaire depuis midi) ----
+const total = 1515;
+const parts = [
+  {name:"Petit-déjeuner", pct:20, color:"var(--c-pd)",     side:"r", dy:-40},
+  {name:"Déjeuner",       pct:35, color:"var(--c-dej)",    side:"r", dy:30},
+  {name:"Cookie Méli 40 g", pct:8, color:"var(--c-cookie)", side:"l", dy:62, hero:true, lx:330},
+  {name:"Dîner",          pct:37, color:"var(--c-diner)",  side:"l", dy:-30},
+];
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById('pie');
+const chart=document.getElementById('chart');
+const cx=540, cy=448, R=245;
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const pt=(deg,r,ox=0,oy=0)=>{const a=(deg-90)*Math.PI/180;return[cx+ox+r*Math.cos(a),cy+oy+r*Math.sin(a)]};
+
+// ombre douce
+const defs=el('defs',{});
+defs.innerHTML=`<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#4A1420" flood-opacity=".18"/></filter>
+<filter id="sh2" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#D45A7A" flood-opacity=".45"/></filter>`;
+svg.appendChild(defs);
+
+// repères au quart : anneau fin + graduations ¼ ½ ¾
+const ringR=R+34;
+svg.appendChild(el('circle',{cx,cy,r:ringR,fill:"none",stroke:"#E2D2CC","stroke-width":2,"stroke-dasharray":"2 8","stroke-linecap":"round"}));
+[[0,"0"],[90,"25 %"],[180,"50 %"],[270,"75 %"]].forEach(([d,t])=>{
+  const [x1,y1]=pt(d,R+22),[x2,y2]=pt(d,R+46);
+  svg.appendChild(el('line',{x1,y1,x2,y2,stroke:"#B9A29F","stroke-width":2.5,"stroke-linecap":"round"}));
+});
+
+let start=0;
+const g=el('g',{filter:"url(#sh)"}); svg.appendChild(g);
+const labels=[];
+parts.forEach(p=>{
+  const sweep=p.pct*3.6, end=start+sweep, mid=start+sweep/2;
+  const off=p.hero?26:0;
+  const [ox,oy]=[off*Math.cos((mid-90)*Math.PI/180), off*Math.sin((mid-90)*Math.PI/180)];
+  const [x0,y0]=pt(start,R,ox,oy),[x1,y1]=pt(end,R,ox,oy);
+  const d=`M${cx+ox},${cy+oy} L${x0},${y0} A${R},${R} 0 ${sweep>180?1:0} 1 ${x1},${y1} Z`;
+  const path=el('path',{d,fill:p.color,stroke:"#F7EEEA","stroke-width":5,"stroke-linejoin":"round"});
+  if(p.hero) path.setAttribute('filter','url(#sh2)');
+  (p.hero?svg:g).appendChild(path);
+  // % dans la part
+  const [tx,ty]=pt(mid,p.hero?R*0.72:R*0.62,ox,oy);
+  const t=el('text',{x:tx,y:ty+ (p.hero?9:16),"text-anchor":"middle",fill:"#fff","font-weight":800,"font-size":p.hero?28:p.pct>30?62:52,"letter-spacing":"-1"});
+  t.textContent=p.pct+" %"; labels.push(t);
+  // ligne de rappel
+  const [ax,ay]=pt(mid,R+6,ox,oy);
+  const lx = p.lx ?? (p.side==="r"? cx+R+52 : cx-R-52);
+  const ly = ay + p.dy;
+  const [bx,by]=pt(mid,R+40,ox,oy);
+  labels.push(el('polyline',{points:`${ax},${ay} ${bx},${by} ${lx},${ly}`,fill:"none",stroke:p.hero?"#4A1420":"#A88F8C","stroke-width":2}));
+  labels.push(el('circle',{cx:ax,cy:ay,r:5,fill:p.hero?"#4A1420":"#A88F8C"}));
+  // étiquette HTML
+  const kcal=Math.round(total*p.pct/100/5)*5;
+  const div=document.createElement('div');
+  div.className='lbl '+p.side;
+  div.style.top=ly+'px';
+  if(p.side==="r") div.style.left=(lx+12)+'px'; else div.style.right=(1080-lx+12)+'px';
+  div.innerHTML=`<span class="pill ${p.hero?'dark':''}"><i style="background:${p.color}"></i>${p.name}</span><small>${p.hero?'16 h · ':''}≈ ${p.hero?125:kcal} kcal</small>`;
+  chart.appendChild(div);
+  start=end;
+});
+labels.forEach(l=>svg.appendChild(l));
+
+// ---- Panneau droit ----
+const rows=[["Protéines",74,88],["Fibres",48,80],["Calcium",47,60],["Magnésium",54,72]];
+document.getElementById('rows').innerHTML=rows.map(([n,a,b])=>`
+  <div class="row">
+    <div class="row-h"><span>${n}</span><span class="gain">+${b-a} pts</span></div>
+    <div class="bar"><div class="add" style="width:${b}%"></div><div class="base" style="width:${a}%"></div></div>
+    <div class="row-f">${a} % → ${b} %</div>
+  </div>`).join('');
+</script>
+</body>
+</html>
